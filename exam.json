@@ -1,0 +1,49 @@
+{
+  "examId": "exam-001",
+  "duration": 5400,
+  "sections": [
+    {
+      "id": "s1",
+      "title": "Leseverstehen 1",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "text": "Welche Überschrift passt zu Text A?",
+          "options": [
+            {
+              "id": "o1",
+              "text": "A"
+            },
+            {
+              "id": "o2",
+              "text": "B"
+            }
+          ],
+          "meta": {
+            "points": 1
+          }
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "text": "Ordnen Sie zu",
+          "left": [
+            "Satz 1",
+            "Satz 2"
+          ],
+          "right": [
+            {
+              "id": "r1",
+              "text": "A"
+            },
+            {
+              "id": "r2",
+              "text": "B"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

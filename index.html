@@ -1,62 +1,337 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <title>telc Test</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Exam UI - Example</title>
+  <style>
+    /* Basic reset */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, Arial, sans-serif}
+    body{background:#f4f6f9;color:#111;line-height:1.4}
+    header.topbar{
+      background:#0b2450;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand img{height:34px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .controls button{background:#1b6bd6;border:none;color:white;padding:8px 12px;border-radius:6px;cursor:pointer}
+    .controls .save{background:#f2b705;color:#000}
+    .timer{background:#122b54;padding:6px 10px;border-radius:6px;font-weight:600}
+
+    /* sections bar */
+    .sections-bar{display:flex;gap:8px;padding:12px;background:#06162b;color:#fff}
+    .section-pill{background:#0f3a6f;padding:8px 10px;border-radius:6px;min-width:90px;text-align:center}
+    .section-pill.active{background:#28a745}
+
+    /* main layout */
+    .wrapper{display:grid;grid-template-columns:1fr 380px;gap:16px;padding:18px}
+    .left-panel{
+      background:white;border-radius:8px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,0.06);max-height:72vh;overflow:auto;
+    }
+    .passage h2{font-size:18px;margin-bottom:10px}
+    .passage p{margin-bottom:10px}
+
+    .right-panel{
+      background:white;border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.06);
+      display:flex;flex-direction:column;gap:12px;max-height:72vh;overflow:auto;
+    }
+
+    .question{border:1px dashed #e0e6ef;padding:10px;border-radius:6px}
+    .option{padding:8px;border-radius:6px;margin-bottom:6px;border:1px solid transparent;cursor:pointer;user-select:none}
+    .option:hover{background:#f6f9ff}
+    .option.selected{background:#dff0d8;border-color:#9ad69a}
+    .option[draggable="true"]{background:#fff;border:1px solid #ddd}
+    .drop-target{min-height:40px;border:2px dashed #cbd6e8;border-radius:6px;padding:8px;margin-bottom:8px}
+
+    footer.controls-bar{display:flex;gap:8px;padding:12px;align-items:center;justify-content:space-between}
+    .btn{padding:10px 14px;border-radius:6px;border:none;cursor:pointer}
+    .btn.primary{background:#007bff;color:#fff}
+    .btn.ghost{background:transparent;border:1px solid #d0d7e6}
+    .mark{background:#ffc107;color:#000}
+
+    /* responsive */
+    @media (max-width:900px){
+      .wrapper{grid-template-columns:1fr; padding:12px}
+      .right-panel{order:2}
+    }
+  </style>
 </head>
 <body>
-  <!-- الشريط العلوي -->
-  <header class="topbar">
-    <div class="left">telc Leseverstehen</div>
-    <div class="center">
-      <span>Leseverstehen Teil 2 (25 Punkte)</span>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Crect width='120' height='30' fill='%23e01a3a'/%3E%3C/text%3E%3C/svg%3E" alt="logo">
+      <div>
+        <div style="font-weight:700">Deutsch - B2 (Übung)</div>
+        <div style="font-size:12px;opacity:.85">Lesen & Sprachbausteine — Testbeispiel</div>
+      </div>
     </div>
-    <div class="right">
-      <span>Restzeit: 90 Min</span>
-      <button>Speichern</button>
-      <button>Abgabe</button>
+
+    <div class="controls" role="navigation" aria-label="Test controls">
+      <div class="timer" id="timer" aria-live="polite">Verbleibende Zeit: 90:00</div>
+      <button class="save" id="saveBtn">Speichern</button>
+      <button class="btn primary" id="submitBtn">Abgabe</button>
     </div>
   </header>
 
-  <!-- محتوى الصفحة -->
-  <main class="container">
-    <!-- النص (يسار) -->
-    <section class="text">
-      <h2>Freizeitbegriff</h2>
-      <p>
-        Das Freizeitverständnis hat sich grundlegend gewandelt...
-      </p>
-      <p>
-        Freizeit bedeutet heute nicht nur Pause von der Arbeit,
-        sondern auch eine Zeit der Selbstverwirklichung.
-      </p>
-    </section>
+  <div class="sections-bar" role="tablist" aria-label="Sections">
+    <div class="section-pill active" data-index="0" role="tab" aria-selected="true">Leseverstehen Teil 1</div>
+    <div class="section-pill" data-index="1" role="tab">Leseverstehen Teil 2</div>
+    <div class="section-pill" data-index="2" role="tab">Sprachbausteine</div>
+  </div>
 
-    <!-- الأسئلة (يمين) -->
-    <section class="questions">
-      <h3>Aufgaben</h3>
-      <ol>
-        <li>
-          Siebzig Prozent der Bevölkerung meinen, dass Freizeit...
-          <br>
-          <input type="radio" name="q1"> A  
-          <input type="radio" name="q1"> B  
-        </li>
-        <li>
-          Die Mehrheit der Leute nutzt ihre Freizeit...
-          <br>
-          <input type="radio" name="q2"> A  
-          <input type="radio" name="q2"> B  
-        </li>
-      </ol>
-    </section>
+  <main class="wrapper" role="main">
+    <article class="left-panel" id="left">
+      <div class="passage" id="passage">
+        <h2>Lesetext (Beispiel)</h2>
+        <p>Hier steht ein längerer Textabschnitt. Der Text kann Absätze, Hervorhebungen, Links oder Fußnoten enthalten. Er ist scrollbar und bleibt beim Wechsel der Fragen geladen.</p>
+        <p>In Prüfungsmodus wird der Text unveränderlich angezeigt — der Benutzer markiert Antworten in der rechten Spalte.</p>
+      </div>
+    </article>
+
+    <aside class="right-panel" id="right">
+      <div class="question" id="questionArea">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong id="questionTitle">Frage 1: Wählen Sie die richtige Antwort</strong>
+          <div style="font-size:12px;color:#666">Tipp: Sie können eine Antwort markieren</div>
+        </div>
+
+        <div id="optionsList" style="margin-top:8px">
+          <!-- خيارات تُولَّد بالـJS -->
+        </div>
+
+      </div>
+
+      <div style="border-top:1px solid #eef3fb;padding-top:10px">
+        <label style="display:block;font-size:13px;color:#555;margin-bottom:6px">Fragenübersicht</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="questionPalette">
+          <!-- أرقام الأسئلة -->
+        </div>
+      </div>
+    </aside>
   </main>
 
-  <footer class="footer">
-    <p>TEST USER</p>
+  <footer class="controls-bar" role="contentinfo">
+    <div>
+      <button class="btn ghost" id="prevBtn">Zurück</button>
+      <button class="btn ghost" id="nextBtn">Weiter</button>
+      <button class="btn mark" id="markBtn">Markieren</button>
+    </div>
+    <div style="font-size:13px;color:#666">Status: <span id="status">Nicht gespeichert</span></div>
   </footer>
 
-  <script src="script.js"></script>
+<script>
+/* ===== نموذج بيانات الأسئلة (JSON) ===== */
+/* The app will attempt to load exam.json if present; otherwise it falls back to inline `exam` object. */
+let exam = null;
+
+async function loadExam(){
+  try{
+    const res = await fetch('exam.json');
+    if(res.ok){
+      exam = await res.json();
+      console.log('Loaded exam.json');
+      return;
+    }
+  }catch(e){}
+  // fallback: inline exam (small sample)
+  exam = {
+    id: "exam-001",
+    durationSec: 90*60,
+    sections: [
+      {
+        id: "s1",
+        title: "Leseverstehen Teil 1",
+        questions: [
+          { id:"q1", type:"single", text:"Welche Überschrift passt am besten?", options:[
+            {id:"o1", text:"An: Am Strand im Dienst"},
+            {id:"o2", text:"Bäder, Wald und Natur – im hessischen Paradies"},
+            {id:"o3", text:"Freiheit und Natur – nach sechs Wochen harter Arbeit"},
+          ]},
+          { id:"q2", type:"single", text:"Was ist korrekt?", options:[
+            {id:"o1", text:"Das Wetter war schlecht"},
+            {id:"o2", text:"Das Hotel war teuer"},
+            {id:"o3", text:"Er hat eine Einladung bekommen"},
+          ]}
+        ]
+      },
+      { id:"s2", title:"Leseverstehen Teil 2", questions: [] },
+      { id:"s3", title:"Sprachbausteine", questions: [] }
+    ]
+  };
+}
+
+await loadExam();
+
+/* ===== حالة التطبيق ===== */
+let state = {
+  sectionIndex: 0,
+  questionIndex: 0,
+  answers: {},   // { questionId: optionId }
+  marked: {},    // questionId: true
+  remaining: exam.durationSec || 90*60
+};
+
+/* ===== عناصر DOM ===== */
+const optionsList = document.getElementById('optionsList');
+const questionTitle = document.getElementById('questionTitle');
+const questionPalette = document.getElementById('questionPalette');
+const timerEl = document.getElementById('timer');
+const statusEl = document.getElementById('status');
+
+/* ===== وظائف العرض ===== */
+function renderSectionTabs(){
+  document.querySelectorAll('.section-pill').forEach((pill, idx)=>{
+    pill.classList.toggle('active', idx===state.sectionIndex);
+    pill.setAttribute('aria-selected', idx===state.sectionIndex ? 'true':'false');
+    pill.onclick = ()=>{ state.sectionIndex = idx; state.questionIndex = 0; renderAll(); }
+  });
+}
+
+function currentQuestion(){
+  const sec = exam.sections[state.sectionIndex];
+  return sec && sec.questions[state.questionIndex];
+}
+
+function renderQuestionPalette(){
+  const sec = exam.sections[state.sectionIndex];
+  questionPalette.innerHTML = '';
+  sec.questions.forEach((q, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn ghost';
+    btn.style.padding = '6px 8px';
+    btn.textContent = (i+1);
+    if(state.marked[q.id]) btn.style.background = '#fff3cd';
+    if(state.answers[q.id]) btn.style.borderColor='#9ad69a';
+    btn.onclick = ()=>{ state.questionIndex = i; renderAll(); }
+    questionPalette.appendChild(btn);
+  });
+}
+
+function renderOptions(){
+  const q = currentQuestion();
+  if(!q){
+    optionsList.innerHTML = '<div style="color:#666">Keine Frage in diesem Abschnitt.</div>'; return;
+  }
+  questionTitle.textContent = `Frage ${state.questionIndex+1}: ${q.text}`;
+  optionsList.innerHTML = '';
+  q.options.forEach(opt=>{
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.tabIndex = 0;
+    el.setAttribute('role','button');
+    el.textContent = opt.text;
+    if(state.answers[q.id] === opt.id) el.classList.add('selected');
+    el.onclick = ()=>{ selectOption(q.id, opt.id); }
+    el.onkeydown = (e)=>{ if(e.key === 'Enter') selectOption(q.id, opt.id); }
+    optionsList.appendChild(el);
+  });
+}
+
+/* ===== اختيار إجابة + حفظ محلي ===== */
+function selectOption(questionId, optionId){
+  state.answers[questionId] = optionId;
+  state.lastChange = Date.now();
+  renderOptions();
+  markStatus('غير محفوظ محليًا');
+  autosaveDebounced();
+}
+
+/* ===== أزرار التصفح والتعليم ===== */
+document.getElementById('prevBtn').onclick = ()=>{
+  if(state.questionIndex>0) state.questionIndex--;
+  renderAll();
+};
+document.getElementById('nextBtn').onclick = ()=>{
+  const sec = exam.sections[state.sectionIndex];
+  if(state.questionIndex < sec.questions.length-1) state.questionIndex++;
+  renderAll();
+};
+document.getElementById('markBtn').onclick = ()=>{
+  const q = currentQuestion();
+  if(!q) return;
+  state.marked[q.id] = !state.marked[q.id];
+  renderAll();
+};
+
+/* ===== حفظ تلقائي إلى localStorage (debounce) ===== */
+function saveToLocal(){
+  localStorage.setItem('examProgress_'+exam.id, JSON.stringify(state));
+  markStatus('محفوظ');
+}
+let autosaveTimer = null;
+function autosaveDebounced(){
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(()=>{ saveToLocal(); }, 800);
+}
+document.getElementById('saveBtn').onclick = saveToLocal;
+
+/* تحميل الحالة عند بدء */
+function loadFromLocal(){
+  try{
+    const raw = localStorage.getItem('examProgress_'+exam.id);
+    if(raw){ const s = JSON.parse(raw); Object.assign(state,s); }
+  }catch(e){}
+}
+loadFromLocal();
+
+/* ===== مؤقت عد تنازلي ===== */
+let timerInterval = null;
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    state.remaining--;
+    if(state.remaining <= 0){
+      clearInterval(timerInterval);
+      state.remaining = 0;
+      lockInterface();
+      markStatus('الوقت انتهى');
+      // تلقائيًا إرسال؟ يمكنك الاستدعاء هنا
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(state.remaining/60).toString().padStart(2,'0');
+  const s = (state.remaining%60).toString().padStart(2,'0');
+  timerEl.textContent = `Verbleibende Zeit: ${m}:${s}`;
+}
+function lockInterface(){
+  document.querySelectorAll('.option').forEach(el=>el.onclick=null);
+  document.getElementById('submitBtn').disabled = false;
+}
+
+/* ===== إرسال النتائج إلى الخادم (نموذجي) ===== */
+document.getElementById('submitBtn').onclick = async ()=>{
+  // تأكيد بسيط
+  if(!confirm('Wirklich abschicken?')) return;
+  try{
+    markStatus('جاري الإرسال...');
+    // هنا مثال fetch - تحتاج إعداد endpoint حقيقي
+    await fakeServerSubmit();
+    markStatus('تم الإرسال');
+    localStorage.removeItem('examProgress_'+exam.id);
+  }catch(e){
+    markStatus('خطأ في الإرسال');
+  }
+};
+/* دالة مزيفة تحاكي إرسال للخادم */
+function fakeServerSubmit(){
+  return new Promise((res)=>setTimeout(res, 900));
+}
+
+function markStatus(txt){ statusEl.textContent = txt; }
+
+/* ===== إعادة العرض الكامل ===== */
+function renderAll(){
+  renderSectionTabs();
+  renderQuestionPalette();
+  renderOptions();
+}
+
+/* بدء التشغيل */
+renderAll();
+startTimer();
+
+</script>
 </body>
 </html>
