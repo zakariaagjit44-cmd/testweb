@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.topbar {
+  background: #2d3e50;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+
+.container {
+  display: flex;
+  height: calc(100vh - 100px);
+}
+
+.text {
+  width: 60%;
+  padding: 20px;
+  overflow-y: scroll;
+  border-right: 2px solid #ddd;
+}
+
+.questions {
+  width: 40%;
+  padding: 20px;
+}
+
+.footer {
+  background: #f4f4f4;
+  padding: 10px;
+  text-align: center;
+}
